@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Generate an Excel estimate for refinery instrumentation work.">
+<title>Instrumentation Estimator</title>
+<link rel="stylesheet" href="style.css?v=20261204-service-po">
+<script defer src="xlsx.full.min.js"></script>
+<script defer src="engine.js?v=20261203-auto-related-po"></script>
+<script defer src="semantic.js?v=20261204-service-po"></script>
+<script defer src="dashboard.js?v=20261203-auto-related-po"></script>
+<script defer src="material-estimate.js?v=20261204-service-po"></script>
+<script defer src="app.js?v=20261204-optional-code"></script>
+</head>
+<body>
+<header><div class="frame masthead"><div class="brand-icon" aria-hidden="true">⌁</div><span>Instrumentation Estimator</span></div></header>
+<main class="frame main">
+<section class="hero" aria-labelledby="title">
+<div class="intro">
+<p class="eyebrow">REFINERY COST ENGINEERING</p>
+<h1 id="title">Instrumentation<br class="hero-break"> estimates</h1>
+<p>Turn an Excel take-off into a cost estimate with traceable rates and source references.</p>
+</div>
+<div class="card upload-card">
+<div class="estimate-tabs" role="group" aria-label="Estimate type">
+<button id="mode-work" type="button" aria-pressed="true">Work estimate</button>
+<button id="mode-material" type="button" aria-pressed="false">Material + service</button>
+</div>
+<h2 id="upload-title">Upload your take-off</h2>
+<p class="support" id="upload-help">Use an optional Item Code column to match by source reference.</p>
+<div class="drop" id="drop">
+<input id="workbook" type="file" accept=".xlsx,.xls,.xlsm" aria-describedby="file-note">
+<label for="workbook"><span class="file-icon" aria-hidden="true">
+  <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+    <path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/>
+    <path d="M14 3v5h5M8 11h8v7H8zM12 11v7M8 14.5h8"/>
+  </svg>
+</span><strong id="file-label">Choose Excel file</strong><span id="file-note">or drag it here · XLSX, XLS, XLSM</span></label>
+</div>
+<button id="download" type="button" disabled>Generate estimate</button>
+<div class="actions" id="estimate-actions" hidden>
+<button id="view" type="button">View dashboard</button>
+<button id="export" type="button">Download Excel</button>
+</div>
+<p id="message" role="status" aria-live="polite" hidden></p>
+<ul class="template-row" aria-label="Excel templates">
+  <li><button id="template" type="button" class="template">Download service template</button></li>
+  <li><a class="template" href="BOE.xlsx" download>Download material BOM template</a></li>
+  <li><a id="filled-example" class="template" href="example-template.xlsx" download="example template.xlsx">Download filled example</a></li>
+</ul>
+</div>
+</section>
+<p class="privacy-note">Your take-off is processed in your browser.</p>
+<section class="card dashboard" id="dashboard" hidden aria-labelledby="dashboard-title">
+<div class="dashboard-top"><div><h2 id="dashboard-title" tabindex="-1">Estimate dashboard</h2><p id="estimate-name" class="support"></p></div></div>
+<div class="totals">
+<div>Priced total <strong id="dash-total"></strong></div>
+<div>Priced rows <strong id="dash-priced"></strong></div>
+<div>Review rows <strong id="dash-review"></strong></div>
+</div>
+<div class="dash-controls"><label for="source-filter">Filter by source or status</label><select id="source-filter">
+<option value="all">All rows</option><option value="analysis">Rate analysis workbook</option>
+<option value="sor">NRL SOR</option><option value="po">Service PO</option><option value="material">Material PO</option><option value="Review">Review</option>
+</select></div>
+<div class="table-wrap" tabindex="0" aria-label="Estimate line items">
+<table><thead><tr><th scope="col">Sl. no.</th><th scope="col">Take-off item</th><th scope="col">Quantity</th><th scope="col">Rate</th><th scope="col">Amount</th><th scope="col">Source and reference</th></tr></thead><tbody id="dash-rows"></tbody></table>
+</div>
+<div class="pager"><button type="button" id="dash-prev">Previous</button><span id="dash-page"></span><button type="button" id="dash-next">Next</button></div>
+</section>
+<section class="card dashboard" id="material-dashboard" hidden aria-labelledby="material-title">
+<h2 id="material-title" tabindex="-1">Material and service dashboard</h2>
+<p id="material-estimate-name" class="support"></p>
+<div class="totals">
+<div>Material cost <strong id="material-cost"></strong></div>
+<div>Service cost <strong id="service-cost"></strong></div>
+<div>Combined subtotal <strong id="combined-cost"></strong></div>
+</div>
+<div class="cost-breakdown">
+<div id="cost-pie" class="cost-pie pie-empty" role="img" aria-label="Cost breakdown"></div>
+<div class="cost-legend">
+<h3>Cost breakdown</h3>
+<p><span class="pie-swatch material-swatch" aria-hidden="true"></span> Material <strong id="material-percent"></strong></p>
+<p><span class="pie-swatch service-swatch" aria-hidden="true"></span> Service <strong id="service-percent"></strong></p>
+<p id="material-review-count" class="support" role="status"></p>
+</div>
+</div>
+<p class="support">Subtotal includes available material and service amounts. A bundled service rate includes its material, which is counted once under service.</p>
+<div class="actions"><button id="material-export" type="button">Download material and service Excel</button></div>
+<div class="table-wrap material-table" tabindex="0" aria-label="Material and service estimate rows">
+<table><thead><tr><th scope="col">Sl. no.</th><th scope="col">Material input</th><th scope="col">Material amount</th><th scope="col">Service rule and quantity</th><th scope="col">Service amount</th><th scope="col">Combined</th><th scope="col">Status</th></tr></thead><tbody id="material-rows"></tbody></table>
+</div>
+<div class="pager"><button id="material-prev" type="button">Previous</button><span id="material-page"></span><button id="material-next" type="button">Next</button></div>
+</section>
+</main>
+</body>
+</html>
